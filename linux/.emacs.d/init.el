@@ -26,7 +26,7 @@
 (menu-bar-mode -1)			; disable menubar
 (scroll-bar-mode -1)        ; disable scroll bar
 (tooltip-mode -1)			; disable tooltip
-(set-fringe-mode 10)        ; Give some breathing room
+(set-fringe-mode 15)        ; Give some breathing room
 (global-hl-line-mode +1)    ; Highlight line for easier to find cursor
 (delete-selection-mode 1)   ; Replace select
 (save-place-mode 1)         ; Remember last cursor position in a file
@@ -75,14 +75,6 @@
 ;; No sound, only visual in modeline
 (setq visible-bell t)
 
-;; FUNCTIONS
-;; Emacs as external editor
-(defun dw/show-server-edit-buffer (buffer)
-  ;; TODO: Set a transient keymap to close with 'C-c C-c'
-  (split-window-vertically -15)
-  (other-window 1)
-  (set-buffer buffer))
-
 (defun find-file-with-zoxide ()
   (interactive)
   (let ((target (consult--read
@@ -101,17 +93,17 @@
 (setq server-window #'dw/show-server-edit-buffer)
 
 ;; FONTS
-(set-face-attribute 'default nil :font "JetBrainsMono Nerd Font" :height 120)
-(set-face-attribute 'fixed-pitch nil :font "JetBrainsMono Nerd Font" :height 120)
-(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK JP" :height 120)
-(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK KR" :height 120)
-(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK SC" :height 120)
-(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK TC" :height 120)
-(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK HK" :height 120)
+(set-face-attribute 'default nil :font "JetBrainsMono Nerd Font" :height 130)
+(set-face-attribute 'fixed-pitch nil :font "JetBrainsMono Nerd Font" :height 130)
+(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK JP" :height 130)
+(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK KR" :height 130)
+(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK SC" :height 130)
+(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK TC" :height 130)
+(set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK HK" :height 130)
 (set-face-attribute 'org-table nil :inherit 'fixed-pitch)
 
-;; In case frame that is launched from emacsclient not using the font above.
-(add-to-list 'default-frame-alist '(font . "JetBrainsMono Nerd Font-12"))
+;; In case frame that is launched from emacsclient not using the font above
+(add-to-list 'default-frame-alist '(font . "JetBrainsMono Nerd Font-13"))
 
 ;; PACKAGE INSTALLER (melpa)
 (require 'package)
@@ -188,6 +180,8 @@
   (corfu-preselect 'prompt)
   (corfu-auto-prefix 2)
   (corfu-auto-delay 0.5)
+  :config
+  (setq text-mode-ispell-word-completion nil)
   :bind
   (:map corfu-map
         ("TAB" . corfu-next)
@@ -227,12 +221,16 @@
   :ensure t
   :init
   (progn
+	(setq dashboard-center-content t)
+	(setq dashboard-vertically-center-content t)
     (setq dashboard-startup-banner 'logo)
     (setq dashboard-display-icons-p t)
     (setq dashboard-icon-type 'all-the-icons)
     (setq dashboard-set-heading-icons t)
     (setq dashboard-show-shortcuts nil)
     (setq dashboard-set-file-icons t)
+	(setq dashboard-projects-backend 'projectile)
+	(setq dashboard-agenda-show-all t)
     (setq dashboard-footer-icon (all-the-icons-octicon "dashboard"
                                                        :height 1.1
                                                        :v-adjust -0.05
@@ -244,7 +242,7 @@
   :config
   (recentf-load-list)
   (dashboard-setup-startup-hook)
-  (setq initial-buffer-choice (lambda () (get-buffer-create "*dashboard*")))) ; when open new frame, show dashboard
+  (setq initial-buffer-choice (lambda () (dashboard-refresh-buffer)(get-buffer-create "*dashboard*")))) ; when open new frame, show dashboard
 
 (use-package doom-modeline
   :ensure t
@@ -262,22 +260,24 @@
   :ensure t
   :init
   (setq evil-undo-system 'undo-redo)
+  :bind
+  (:map evil-normal-state-map
+		("/" . swiper)
+		("n" . evil-search-previous)	; due to a bug, it became reversed
+		("N" . evil-search-next)
+        ("M-/" . evilnc-comment-or-uncomment-lines))
+  (:map evil-insert-state-map
+		("C-a" . beginning-of-line-text)
+		("C-e" . end-of-visual-line)
+		("C-n" . evil-next-line)
+		("C-p" . evil-previous-line)
+		("C-y" . evil-paste-before-cursor-after))
   :config
   (evil-set-initial-state 'dashboard-mode 'insert) ; no normal mode in dashboard
-
-  (define-key evil-normal-state-map (kbd "/") 'swiper)
-  (define-key evil-insert-state-map (kbd "C-a") 'evil-beginning-of-visual-line)
-  (define-key evil-insert-state-map (kbd "C-e") 'evil-end-of-visual-line)
-  (define-key evil-insert-state-map (kbd "C-n") 'evil-next-line)
-  (define-key evil-insert-state-map (kbd "C-p") 'evil-previous-line)
-  (define-key evil-insert-state-map (kbd "C-y") 'evil-paste-before-cursor-after)
   (evil-mode 1))
 
 (use-package evil-nerd-commenter
-  :ensure t
-  :bind
-  (:map evil-normal-state-map
-        ("M-/" . evilnc-comment-or-uncomment-lines)))
+  :ensure t)
 
 (use-package evil-surround
   :ensure t
@@ -317,7 +317,7 @@
 
   (al/leader-key-def
     "f f" 'counsel-find-file :wk "Find file"
-    "f z" 'zoxide-find-file)
+	"f z" 'zoxide-find-file)
 
   (al/leader-key-def
     "b b" 'counsel-switch-buffer
@@ -325,19 +325,30 @@
     "b l" 'next-buffer)
 
   (al/leader-key-def
-    "r b" 'bookmark-jump
-    "r m" 'bookmark-set)
+    "r j" 'bookmark-jump
+    "r m" 'bookmark-set
+	"r d" 'bookmark-delete)
 
   (al/leader-key-def
     "t n" 'centaur-tabs--create-new-tab
     "t j" 'centaur-tabs-ace-jump
-    "t k" 'kill-this-buffer)
+    "t k" 'kill-current-buffer)
 
   (al/leader-key-def
     "n c" 'org-roam-capture
     "n t" 'org-roam-dailies-capture-today
     "n f" 'org-roam-node-find
-    "n i" 'org-roam-node-insert))
+    "n i" 'org-roam-node-insert)
+
+  (al/leader-key-def
+    "w s" 'evil-window-split
+    "w v" 'evil-window-vsplit
+    "w w" 'evil-window-next
+	"w b" 'evil-window-prev
+    "w l" 'evil-window-right
+	"w h" 'evil-window-left
+	"w k" 'evil-window-up
+	"w j" 'evil-window-down))
 
 (use-package hl-todo
   :ensure t
@@ -454,7 +465,7 @@
   :ensure t
   :config
   (require 'org-tempo) ; A quicker way to start source code, quote, etc.
-  (setq org-startup-folded 'overview))
+  (setq org-startup-folded nil))
 
 (use-package org-appear
   :ensure t
@@ -462,17 +473,26 @@
 
 (use-package org-roam
   :ensure t
+  :init
+  (setq org-roam-v2-ack t)
   :custom
   (org-roam-directory (file-truename "~/Kasten"))
   (org-roam-completion-everywhere t)
   (org-roam-capture-templates
    '(("d" "default" plain
-      "* %?"
+	  "* %?"
       :if-new (file+head "${slug}-%<%Y%m%d%H%M%S>.org" "#+TITLE: ${title}\n#+AUTHOR: Arfan Lee\n#+DATE: %U\n#+FILETAGS: %^{Tag}\n")
-      :unarrowed t)))
+      :unarrowed t)
+   ("l" "programming language" plain
+	"* Characteristics\n\n- Family: %?\n- Inspired by: \n\n* Reference:\n\n"
+	:if-new (file+head "${slug}-%<%Y%m%d%H%M%S>.org" "#+TITLE: ${title}\n#+AUTHOR: Arfan Lee\n#+DATE: %U\n#+FILETAGS: %^{Tag}\n")
+	:unnarrowed t)))
+
   (org-roam-dailies-capture-templates
-   '(("d" "default" plain "* Today's highlight(s)\n** %?"
-      :target (file+head "Journal %<%Y-%m-%d>.org" "#+TITLE: Journal of %<%-d/%-m/%Y>\n#+AUTHOR: Arfan Lee\n#+FILETAGS: Journal\n"))))
+   '(("d" "default" plain
+	  "* Today's highlight(s)\n** %?"
+      :target (file+head "Journal %<%Y-%m-%d>.org" "#+TITLE: Journal of %<%-d/%-m/%Y>\n#+AUTHOR: Arfan Lee\n#+FILETAGS: Journal")
+	  :unarrowed t)))
   :bind (("C-c n c" . org-roam-capture)
          ("C-c n f" . org-roam-node-find)
          ("C-c n i" . org-roam-node-insert)
@@ -574,3 +594,6 @@
   :ensure t
   :config
   (yas-global-mode))
+
+(use-package zoxide
+  :ensure t)
