@@ -1,7 +1,7 @@
 # To make sure zsh does not copy what is selected automatically
 zle_highlight=('paste:none')
 
-source ~/.config/zsh/sources
+source ~/.config/zsh/config.zsh
 
 # For tabbing box auto-completion
 autoload -Uz compinit

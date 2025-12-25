@@ -113,8 +113,16 @@ bindkey -M vicmd '^[[1;5D' backward-word
 
 # Customs
 bindkey -s '\el' 'ls\n'                               # [Esc-l] - run command: ls
-bindkey -s '^o' 'lfcd\n'  # lfcd quick command
 bindkey -s '\eh' 'cd ~\n'
+
+if [[ "$TERM" == "xterm-kitty" ]]; then
+	bindkey -s '^o' 'lfcd\n'
+elif [[ "$TERM" == "xterm-ghostty" ]]; then
+	bindkey -s '^o' 'lfcd\n'
+else
+	# For terminals that don't support kitten graphics
+	bindkey -s '^o' 'yazicd\n'
+fi
 
 # Edit the current command line in $EDITOR
 autoload -U edit-command-line
