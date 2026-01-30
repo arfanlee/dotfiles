@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# Default mode
+mode="video"
+
+# Parse flags
+while getopts "va" opt; do
+    case $opt in
+        v) mode="video";;
+        a) mode="audio";;
+        \?) echo "Invalid option: -$OPTARG"; exit 1;;
+    esac
+done
+
+shift $((OPTIND-1))
+
+# Check if a link is provided
+if [ -z "$1" ]; then
+    echo "Usage: $0 [-v|-a] <link>"
+    echo "  -v  Download video (default)"
+    echo "  -a  Download audio only"
+    exit 1
+fi
+
+# Get the link
+link="$1"
+
+case "$link" in
+    *instagram*)
+        # Use regex to extract the desired part of the link for Instagram
+        cleaned_link=$(echo "$link" | grep -oP '(?<=/p/)[^/?]+')
+        if [ -n "$cleaned_link" ]; then
+            # Run instaloader command with the cleaned link
+            instaloader -l username --no-metadata-json --no-compress-json \
+                        --no-video-thumbnails --no-captions \
+                        --dirname-pattern={shortcode} \
+                        --filename-pattern={date_utc}_UTC -- -"$cleaned_link"
+        else
+            echo "Invalid link. Could not extract the keyword."
+            exit 1
+        fi
+        ;;
+    *youtube*|*youtu.be*)
+        if [ "$mode" = "audio" ]; then
+			yt-dlp --extract-audio --audio-format mp3 --audio-quality 0 "$link"
+        else
+            yt-dlp --format "(bv*[height<=1080][ext=mp4])+ba[ext=m4a]/b[ext=mp4][height<=1080]/bv*+ba/b" "$link"
+        fi
+        ;;
+    *twitter*|*x*)
+        yt-dlp --format "(bv*[height<=1080][ext=mp4])+ba[ext=m4a]/b[ext=mp4][height<=1080]/bv*+ba/b" "$link";;
+esac
