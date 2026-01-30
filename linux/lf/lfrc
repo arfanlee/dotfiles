@@ -2,8 +2,15 @@
 # lf Configuration Settings
 # ============================
 
+# Generate previews in advance (EXPERIMENTAL)
+# set preload
+
 # Set colors & icons (requires proper definitions in your theme)
 set icons
+
+# Show number of items inside of the directory instead of the total size
+set info size
+set dircounts
 
 # Fuzzy search options:
 set findlen 0              # Allow matching with minimal typed characters
@@ -15,15 +22,12 @@ set incfilter true		   # Incremental filter: filter to current match at each key
 set drawbox                # Enable drawing a border around selected items
 set roundbox               # Enable rounded borders
 
-# Image preview:
-set sixel                 # Enable rendering sixel images in previewer
-
 # Sorting & filesystem watch:
 set sortby natural        # Use natural sorting on launch
 set watch                 # Enable filesystem notifications for changes
 
 # Directory-specific sorting rules:
-setlocal '/path/to/file' sortby time
+setlocal '/path/to/dir' sortby time
 
 # Scrolling offset:
 set scrolloff 10          # Leave some space at the top and bottom
@@ -33,41 +37,44 @@ set previewer '~/.config/lf/previewer'
 set cleaner '~/.config/lf/cleaner'
 
 # Cursor formatting for different panes:
-set cursorparentfmt "\033[3;90m"
+set cursorparentfmt "\033[2m"
 set cursoractivefmt "\033[7m"
-set cursorpreviewfmt "\033[3;90m"
+set cursorpreviewfmt "\033[2m"
 
 # Shell command interpreter settings:
 set shell zsh             # Use zsh as the shell for executing commands
 set shellopts '-euy'      # Exit on error (-e), unset variable error (-u), and treat failures as errors (-y)
-set ifs "\n"               # Set the internal field separator to newline
+set ifs "\n"              # Set the internal field separator to newline, so filename is read properly
 
 # ============================
 # CUSTOM COMMANDS
 # ============================
+
+# Fix due to internal field separator (ifs) being clunky with zsh
+cmd help $$lf -doc | bat -p
 
 # 'open' command for non-directory files:
 cmd open ${{
     # Resolve symbolic links
     test -L $f && f=$(readlink -f $f)
     # Determine MIME type and choose an appropriate opener:
-    case $(file --mime-type $f -b) in
+    case $(file --mime-type -Lb $f) in
         application/pdf)
-            setsid -f zathura $fx ;;
+            setsid -f zathura $f;;
         text/*)
             case $f in
-                *.md) glow --width 100 --pager $f;;
-                *) $EDITOR $f ;;
-            esac ;;
+                *.md) glow --style $HOME/.config/glow/dark.json --width 100 --tui $f 2>/dev/null;;
+                *) emacsclient -t $f;;
+            esac;;
         image/*)
-            setsid -f nomacs $f >/dev/null 2>&1 ;;
+            setsid -f nomacs $f >/dev/null 2>&1;;
         video/*)
-            setsid -f haruna $f >/dev/null 2>&1 ;;
+            setsid -f haruna $f >/dev/null 2>&1;;
         audio/*)
-            setsid -f ffplay -nodisp -autoexit $f >/dev/null 2>&1 ;;
+            setsid -f mpv $f >/dev/null 2>&1;;
         *)
             # For any other MIME types, open with the default opener for each file in $fx
-            for f in $fx; do setsid $OPENER $f > /dev/null 2> /dev/null & done ;;
+            for f in $fx; do setsid $OPENER $f > /dev/null 2> /dev/null & done;;
     esac
 }}
 
@@ -78,17 +85,17 @@ cmd extract &{{
     cp -rf $f $1
     case $f in
         *.tar.bz|*.tar.bz2|*.tbz|*.tbz2)
-            tar xjvf $f >/dev/null 2>&1 ;;
+            tar xjvf $f >/dev/null 2>&1;;
         *.tar.gz|*.tgz)
-            tar xzvf $f >/dev/null 2>&1 ;;
+            tar xzvf $f >/dev/null 2>&1;;
         *.tar.xz|*.txz)
-            tar xJvf $f >/dev/null 2>&1 ;;
+            tar xJvf $f >/dev/null 2>&1;;
         *.zip)
-            unzip $f >/dev/null 2>&1 ;;
+            unzip $f >/dev/null 2>&1;;
         *.rar)
-            unrar x $f >/dev/null 2>&1 ;;
+            unrar x $f >/dev/null 2>&1;;
         *.7z)
-            7z x $f >/dev/null 2>&1 ;;
+            7z x $f >/dev/null 2>&1;;
     esac
     rm -rf $1
 }}
@@ -113,21 +120,19 @@ cmd zip ${{
 
 # fzf-based file search:
 cmd fzf_find ${{
-    result=$(fzf --ansi --header="Search file to edit" --delimiter=: \
-             --preview='~/.config/lf/cleaner; ~/.config/lf/previewer {1}' \
+    result=$(fd -tf | fzf --ansi --header="Search file to edit" --delimiter=: \
+             --preview='~/.config/lf/cleaner; ~/.config/lf/previewer {}' \
              --preview-window='up,65%') && [ -n "$result" ] && $EDITOR "$result" || true
 }}
 
 # ZOXIDE INTEGRATION
 ## Jump to directories using zoxide:
-cmd z %{{
-    result="$(zoxide query --exclude "$PWD" "$@" | sed 's/\\/\\\\/g;s/"/\\"/g')"
-    lf -remote "send $id cd \"$result\""
-}}
 cmd zi ${{
     result="$(zoxide query -i | sed 's/\\/\\\\/g;s/"/\\"/g')"
     lf -remote "send $id cd \"$result\""
 }}
+
+## Add into zoxide database on directory change
 cmd on-cd &{{
     zoxide add "$PWD"
 }}
@@ -149,13 +154,14 @@ cmd fzf_ripgrep ${{
 # KEYBINDINGS
 # ============================
 
+map f filter
+
 # Archive operations:
 map xe extract $f
 map xt push :tar<space>
 map xz push :zip<space>
 
 # Folder shortcuts:
-map g/ select /
 map gc cd ~/.config
 map gb cd ~/.local/bin
 map gd cd ~/Downloads
@@ -181,12 +187,8 @@ map o %xdg-open $f
 # Delete command:
 map <delete> delete
 
-# Fzf-find keybind:
-map f fzf_find
-
 # Zoxide integration keybind:
 map zi zi
-map gz z
 
 # FZF x RIPGREP keybind:
-map gs :fzf_ripgrep
+map gs fzf_ripgrep
