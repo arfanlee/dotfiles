@@ -1,0 +1,120 @@
+filekinds:
+  normal:
+    foreground: Reset
+  directory:
+    foreground: Blue
+  symlink:
+    foreground: Cyan
+  executable:
+    foreground: Green
+
+perms:
+  user_read:
+    foreground: Yellow
+    is_bold: true
+  user_write:
+    foreground: Red
+    is_bold: true
+  user_execute_file:
+    foreground: Green
+    is_bold: true
+  user_execute_other:
+    foreground: Green
+    is_bold: true
+  group_read:
+    foreground: Yellow
+  group_write:
+    foreground: Red
+  group_execute:
+    foreground: Green
+  other_read:
+    foreground: Yellow
+  other_write:
+    foreground: Red
+  other_execute:
+    foreground: Green
+
+file_type:
+  video:
+    foreground: Cyan
+  build:
+    is_underline: false
+
+filenames:
+  .condarc: {icon: {style: {foreground: "#43B02A"}}}
+  .gitconfig: {icon: {style: {foreground: "#F0502F"}}}
+  .Xresources: {icon: {style: {foreground: "#E64D12"}}}
+  bspwmrc: {icon: {glyph: , style: {foreground: "#2C2C2C"}}}
+  CHANGELOG.md: {icon: {glyph: }}
+  config: {icon: {glyph: , style: {foreground: "#6D8086"}}}
+  docker-compose.yml: {icon: {glyph: , style: {foreground: "#1C63EC"}}}
+  Dockerfile: {icon: {glyph: , style: {foreground: "#1C63EC"}}}
+  flake.lock: {icon: {style: {foreground: "#75B2DA"}}}
+  flake.nix: {icon: {style: {foreground: "#75B2DA"}}}
+  Gemfile.lock: {icon: {style: {foreground: "#700000"}}}
+  Gemfile: {icon: {style: {foreground: "#700000"}}}
+  hyprland.conf: {filename: {foreground: Reset}, icon: {style: {foreground: "#00DDD4"}}}
+  hyprlock.conf: {filename: {foreground: Reset}, icon: {style: {foreground: "#00DDD4"}}}
+  hyprpaper.conf: {filename: {foreground: Reset}, icon: {style: {foreground: "#00DDD4"}}}
+  hyprpaper.conf: {filename: {foreground: Reset}, icon: {style: {foreground: "#00DDD4"}}}
+  kdeglobals: {filename: {foreground: Reset}, icon: {style: {foreground: "#179AF3"}}}
+  kdenlive-layoutsrc: {icon: {style: {foreground: "#83B8F2"}}}
+  kdenliverc: {icon: {style: {foreground: "#83B8F2"}}}
+  LICENCE.md: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#CBCB41"}}}
+  LICENCE: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#CBCB41"}}}
+  LICENSE.md: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#CBCB41"}}}
+  LICENSE: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#CBCB41"}}}
+  license: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#CBCB41"}}}
+  package.json: {icon: {style: {foreground: "#C70000"}}}
+  Procfile: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#9272B6"}}}
+  README.rst: {icon: {glyph: 󰂺}}
+  requirements.txt: {filename: {foreground: "#3370A1"}, icon: {style: {foreground: "#FFDB4B"}}}
+  tailwind.config.js: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#00BBFF"}}}
+  tmux.conf: {icon: {glyph: , style: {foreground: "#14BA19"}}}
+  sxhkdrc: {icon: {glyph: , style: {foreground: "#2C2C2C"}}}
+  xmobarrc: {icon: {glyph: , style: {foreground: "#FD4D5E"}}}
+  xmonad.hs: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#FD4D5E"}}}
+
+extensions:
+  # Change the filename color and icon
+  c: {filename: {foreground: Reset}, icon: {style: {foreground: "#599EFF"}}}
+  class: {filename: {foreground: Reset}, icon: {style: {foreground: Reset}}}
+  conf: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#6D8086"}}}
+  config: {icon: {glyph: , style: {foreground: "#6D8086"}}}
+  cpp: {filename: {foreground: Reset}, icon: {style: {foreground: "#519ABA"}}}
+  css: {filename: {foreground: Reset}, icon: {style: {foreground: "#563D7C"}}}
+  csv: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#8CD049"}}}
+  dll: {filename: {foreground: Reset}, icon: {style: {foreground: Reset}}}
+  docx: {filename: {foreground: Reset}, icon: {glyph: 󰈬, style: {foreground: "#1B5CC0"}}}
+  el: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#7F5AB6"}}}
+  elc: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#7F5AB6"}}}
+  hs: {filename: {foreground: Reset}, icon: {style: {foreground: "#8F4E8B"}}}
+  html: {icon: {style: {foreground: "#E34C26"}}}
+  ini: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#6D8086"}}}
+  jar: {filename: {foreground: Reset}, icon: {style: {foreground: Reset}}}
+  java: {filename: {foreground: Reset}, icon: {style: {foreground: "#CC3E3A"}}}
+  js: {filename: {foreground: Reset}, icon: {style: {foreground: "#CBCB41"}}}
+  json: {icon: {style: {foreground: "#C7C740"}}}
+  less: {filename: {foreground: Reset}, icon: {style: {foreground: "#1C4078"}}}
+  lua: {filename: {foreground: Reset}, icon: {style: {foreground: "#51A0CF"}}}
+  markdown: {filename: {foreground: Yellow}, icon: {glyph: , style: {foreground: Yellow}}}
+  odb: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#F950FC"}}}
+  odg: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#FDF554"}}}
+  odt: {filename: {foreground: Reset}, icon: {style: {foreground: "#28C8FB"}}}
+  pdf: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: "#B30B00"}}}
+  pptx: {filename: {foreground: Reset}, icon: {glyph: 󰈧, style: {foreground: "#B2470E"}}}
+  py: {filename: {foreground: "#3370A1"}, icon: {style: {foreground: "#FFDB4B"}}}
+  pyc: {filename: {foreground: Reset}, icon: {style: {foreground: "#FFE291"}}}
+  rb: {filename: {foreground: Reset}, icon: {style: {foreground: "#700000"}}}
+  scss: {filename: {foreground: Reset}, icon: {style: {foreground: "#F55385"}}}
+  so: {filename: {foreground: Reset}, icon: {glyph: , style: {foreground: Reset}}}
+  svg: {filename: {foreground: Yellow}, icon: {glyph: 󰜡, style: {foreground: "#FFB338"}}}
+  toml: {filename: {foreground: Reset}, icon: {style: {foreground: "#9C4221"}}}
+  txt: {filename: {foreground: Reset}, icon: {style: {foreground: "#7E9CD8"}}}
+  vim: {icon: {glyph: , style: {foreground: "#019833"}}}
+  vimrc: {icon: {glyph: , style: {foreground: "#019833"}}}
+  xlsx: {filename: {foreground: Reset}, icon: {glyph: 󰈛, style: {foreground: "#107C41"}}}
+  xml: {filename: {foreground: Reset}, icon: {style: {foreground: "#F08500"}}}
+  yaml: {icon: {glyph: , style: {foreground: "#6D8086"}}}
+  yml: {icon: {glyph: , style: {foreground: "#6D8086"}}}
+  zip: {icon: {style: {foreground: "#FF9E3B"}}}
