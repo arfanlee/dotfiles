@@ -1,4 +1,4 @@
-;; DISPLAY LINE NUMBERS AND COLUMN
+;; DISPLAY LINE NUMBERS AND COLUMN  -*- lexical-binding: t; -*-
 (dolist (mode '(text-mode-hook
                 prog-mode-hook
                 conf-mode-hook))
@@ -47,6 +47,12 @@
 ;; Org-mode stuff
 (setq org-adapt-indentation t)     ; to indent contents under headings
 (setq org-hide-emphasis-markers t) ; to hide markup symbols. e.g: /italics/ *bold*
+(defun my-org-faces ()
+    (set-face-attribute 'org-level-1 nil :height 1.5)
+    (set-face-attribute 'org-level-2 nil :height 1.25)
+    (set-face-attribute 'org-level-3 nil :height 1.05))
+
+(add-hook 'org-mode-hook #'my-org-faces)
 
 ;; For org code block
 (org-babel-do-load-languages
@@ -62,18 +68,21 @@
 ;; Set tab to 4 spaces
 (setq-default tab-width 4)
 (setq-default evil-shift-width tab-width)
-(setq indent-line-function 'insert-tab)
 
 ;; Use spaces instead of tabs for indentation
 (setq-default indent-tabs-mode t)
 
 (setq backup-directory-alist '(("." . "~/.emacs.d/saves"))) ; Redirect backup buffers
 
-(setq initial-scratch-message nil)     ; No messages in scratch buffer
 (setq inhibit-startup-message t)       ; No startup message
+(setq initial-scratch-message nil)     ; No messages in scratch buffer
 
 ;; No sound, only visual in modeline
 (setq visible-bell t)
+
+;; Set default split to be horizontally
+(setq split-height-threshold 0)
+(setq split-width-threshold nil)
 
 (defun find-file-with-zoxide ()
   (interactive)
@@ -93,8 +102,8 @@
 (setq server-window #'dw/show-server-edit-buffer)
 
 ;; FONTS
-(set-face-attribute 'default nil :font "JetBrainsMono Nerd Font" :height 130)
-(set-face-attribute 'fixed-pitch nil :font "JetBrainsMono Nerd Font" :height 130)
+(set-face-attribute 'default nil :font "FantasqueSansM Nerd Font" :height 150)
+(set-face-attribute 'fixed-pitch nil :font "FantasqueSansM Nerd Font" :height 150)
 (set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK JP" :height 130)
 (set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK KR" :height 130)
 (set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK SC" :height 130)
@@ -102,8 +111,8 @@
 (set-face-attribute 'fixed-pitch nil :font "Noto Sans Mono CJK HK" :height 130)
 (set-face-attribute 'org-table nil :inherit 'fixed-pitch)
 
-;; In case frame that is launched from emacsclient not using the font above
-(add-to-list 'default-frame-alist '(font . "JetBrainsMono Nerd Font-13"))
+;; In case frame that is launched from emacsclient not using the font below.
+(add-to-list 'default-frame-alist '(font . "FantasqueSansM Nerd Font-15"))
 
 ;; PACKAGE INSTALLER (melpa)
 (require 'package)
@@ -125,7 +134,7 @@
 (use-package autothemer                 ; Needed by kanagawa.el
   :ensure t
   :config
-  (load-theme 'kanagawa t))
+  (load-theme 'doom-gruvbox t))
 
 ;; keep the cursor centered to avoid sudden scroll jumps
 (use-package centered-cursor-mode
@@ -133,7 +142,7 @@
   :config
   ;; disable in terminal modes
   ;; also disable in Info mode, because it breaks going back with the backspace key
-  (define-global-minor-mode my-global-centered-cursor-mode centered-cursor-mode
+  (define-globalized-minor-mode my-global-centered-cursor-mode centered-cursor-mode
     (lambda ()
       (when (not (memq major-mode
                        (list 'Info-mode 'term-mode 'eshell-mode 'shell-mode 'erc-mode 'vterm-mode)))
@@ -153,7 +162,7 @@
   (setq centaur-tabs-set-bar 'under) ; The little line under focused tab
   (setq x-underline-at-descent-line t) ; The little line display fix for non-Spacemacs
   (setq centaur-tabs-gray-out-icons 'buffer)
-  (setq centaur-tabs-adjust-buffer-order 'left)
+  ;; (setq centaur-tabs-adjust-buffer-order 'left)
   (setq centaur-tabs-set-modified-marker t) ; For the modified marker on close button
   (setq centaur-tabs-modified-marker "")
   (setq centaur-tabs-cycle-scope 'tabs) ; To only cycle tabs in current buffer
@@ -246,7 +255,9 @@
 
 (use-package doom-modeline
   :ensure t
-  :hook (after-init . doom-modeline-mode))
+  :hook (after-init . doom-modeline-mode)
+  :config
+  (setq doom-modeline-height 35))
 
 (use-package doom-themes
   :ensure t
@@ -259,7 +270,8 @@
 (use-package evil
   :ensure t
   :init
-  (setq evil-undo-system 'undo-redo)
+  (setq evil-mode-beyond-eol t
+		evil-undo-system 'undo-redo)
   :bind
   (:map evil-normal-state-map
 		("/" . swiper)
@@ -528,8 +540,14 @@
   :ensure t
   :after org
   :hook (org-mode . org-superstar-mode)
-  :custom
-  (org-superstar-leading-bullet ?\s))
+  :config
+  (setq org-superstar-leading-bullet ?\s)
+  (setq org-superstar-headline-bullets-list
+		'("◉" "◍" "◎" "○" "◌" "✺" "✹" "✸"))
+  (setq org-superstar-item-bullet-alist
+		'((?- . ?-)
+		  (?+ . ?■)
+		  (?* . ?●))))
 
 (use-package projectile
   :ensure t
@@ -560,7 +578,9 @@
           treemacs-tag-follow-delay 1.5)
     (treemacs-indent-guide-mode 'line)
     (treemacs-filewatch-mode t)
-    (treemacs-follow-mode t)))
+    (treemacs-follow-mode +1)
+    (treemacs-tag-follow-mode +1)
+    (treemacs-project-follow-mode +1)))
 
 (use-package treemacs-evil
   :ensure t
