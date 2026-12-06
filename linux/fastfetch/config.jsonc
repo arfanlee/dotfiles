@@ -12,78 +12,67 @@
     },
     "modules": [
         {
-            "type": "custom", // HardwareStart
-            "format": "┌─────────── \u001b[1mHardware Information\u001b[0m ───────────┐" // `\u001b` is `\033`, or `\e`
-        },
-        {
             "type": "host",
-            "key": "  \u001b[38;5;74m󰌢"
+            "key": "󰌢 ",
+			"format": "{1}"
         },
         {
             "type": "cpu",
-            "key": "  󰻠"
+            "key": "󰻠 "
         },
         {
             "type": "gpu",
-            "key": "  󰍛"
+            "key": "󰍛 "
         },
         {
             "type": "memory",
-            "key": "  󰑭"
-        },
-        {
-            "type": "custom", // SoftwareStart
-            "format": "├─────────── \u001b[1mSoftware Information\u001b[0m ───────────┤"
+            "key": "󰑭 "
         },
         {
             "type": "os",
-            "key": "  ", // Just get your distro's logo off nerdfonts.com
+            "key": " ", // Just get your distro's logo off nerdfonts.com
             "format": "{3}"
         },
         {
             "type": "kernel",
-            "key": "  ",
+            "key": " ",
             "format": "{1} {2}"
         },
         {
             "type": "de",
-            "key": "  "
+            "key": " "
         },
         {
             "type": "wm",
-            "key": "  "
+            "key": " "
         },
         {
             "type": "shell",
-            "key": "  "
+            "key": " "
         },
         {
             "type": "terminal",
-            "key": "  "
+            "key": " "
         },
         {
             "type": "terminalfont",
-            "key": "  "
+            "key": " "
         },
         {
             "type": "theme",
-            "key": "  󰉼"
+            "key": "󰉼 "
         },
         {
             "type": "icons",
-            "key": "  󰀻"
+            "key": "󰀻 "
         },
         {
             "type": "packages",
-            "key": "  󰏖"
+            "key": "󰏖 "
         },
         {
             "type": "uptime",
-            "key": "  󰅐"
-        },
-        {
-            "type": "custom", // InformationEnd
-            "format": "└────────────────────────────────────────────┘"
+            "key": "󰁞 "
         },
         {
             "type": "colors",
