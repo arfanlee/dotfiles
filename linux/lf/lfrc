@@ -20,7 +20,9 @@ set incfilter true		   # Incremental filter: filter to current match at each key
 
 # Visual enhancements:
 set drawbox                # Enable drawing a border around selected items
-set roundbox               # Enable rounded borders
+set borderstyle roundbox   # Enable rounded borders
+
+set mouse
 
 # Sorting & filesystem watch:
 set sortby natural        # Use natural sorting on launch
@@ -50,7 +52,7 @@ set ifs "\n"              # Set the internal field separator to newline, so file
 # CUSTOM COMMANDS
 # ============================
 
-# Fix due to internal field separator (ifs) being clunky with zsh
+# Fix due to internal field separator (ifs) being funny with zsh
 cmd help $$lf -doc | bat -p
 
 # 'open' command for non-directory files:
@@ -63,13 +65,13 @@ cmd open ${{
             setsid -f zathura $f;;
         text/*)
             case $f in
-                *.md) glow --style $HOME/.config/glow/dark.json --width 100 --tui $f 2>/dev/null;;
+                *.md) mdless --theme gruvbox-dark $f 2>/dev/null;;
                 *) emacsclient -t $f;;
             esac;;
         image/*)
             setsid -f nomacs $f >/dev/null 2>&1;;
         video/*)
-            setsid -f haruna $f >/dev/null 2>&1;;
+            setsid -f mpv $f >/dev/null 2>&1;;
         audio/*)
             setsid -f mpv $f >/dev/null 2>&1;;
         *)
@@ -153,6 +155,9 @@ cmd fzf_ripgrep ${{
 # ============================
 # KEYBINDINGS
 # ============================
+map C unselect
+
+map e $emacsclient -t $f
 
 map f filter
 
