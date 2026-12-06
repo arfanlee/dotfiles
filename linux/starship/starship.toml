@@ -7,32 +7,39 @@ command_timeout = 1_000
 
 # Replace the "❯" symbol in the prompt with "➜"
 [character]
-success_symbol = "[➜](bold green)" # The "success_symbol" segment is being set to "➜" with the color "bold green"
-error_symbol = "[➜](bold red)"
+success_symbol = "[->](bold cyan)"
+error_symbol = "[->](bold red)"
 
 [username]
 show_always = true
 style_user = "red"
-style_root = "blue"
-format =  "[\\[](blue)[$user]($style)[@](bold yellow)"
+style_root = "bright-blue"
+format = "[$user]($style)[@](yellow)"
 
 [hostname]
 ssh_only = false
-style = "white"
+style = "bright-purple"
 format =  "[$hostname]($style) "
 
 [directory]
-truncation_length = 5
-style = "green"
+truncation_length = 3
+style = "bright-cyan"
 read_only = " "
-format = "[$read_only]($read_only_style)[$path]($style)[\\]](bold blue) "
+format = "[$read_only]($read_only_style)[$path]($style)"
 
 [git_branch]
-symbol = "[](bold yellow) "
+symbol = "[](bold yellow) "
 
 [cmd_duration]
 # only start printing the took time when a command take longer than 3 seconds
 min_time = 3_000
+style = 'yellow'
+format = "[\\(](red)took [$duration]($style)[\\)](red)"
+
+[time]
+format = "[$time]($style)"
+disabled = false
+time_format = "󰥔 %R %d-%b"
 
 # create a gap to make left prompt and "right prompt" in one line
 [fill]
