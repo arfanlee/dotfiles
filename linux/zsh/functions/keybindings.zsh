@@ -1,10 +1,12 @@
-# http://zsh.sourceforge.net/Doc/Release/Zsh-Line-Editor.html
-# http://zsh.sourceforge.net/Doc/Release/Zsh-Line-Editor.html#Zle-Builtins
-# http://zsh.sourceforge.net/Doc/Release/Zsh-Line-Editor.html#Standard-Widgets
+#!/usr/bin/env zsh
+# Zsh keybindings configuration
+# References:
+# - http://zsh.sourceforge.net/Doc/Release/Zsh-Line-Editor.html
+# - http://zsh.sourceforge.net/Doc/Release/Zsh-Line-Editor.html#Zle-Builtins
+# - http://zsh.sourceforge.net/Doc/Release/Zsh-Line-Editor.html#Standard-Widgets
 
-# Make sure that the terminal is in application mode when zle is active, since
-# only then values from $terminfo are valid
-if (( ${+terminfo[smkx]} )) && (( ${+terminfo[rmkx]} )); then
+# Enable application mode for proper special key handling (arrows, Home, End, etc.)
+if (( ${+terminfo[smkx]} && ${+terminfo[rmkx]} )); then
   function zle-line-init() {
     echoti smkx
   }
@@ -15,122 +17,147 @@ if (( ${+terminfo[smkx]} )) && (( ${+terminfo[rmkx]} )); then
   zle -N zle-line-finish
 fi
 
-# Use emacs key bindings
+# Use emacs key bindings (use `bindkey -v` for vi mode)
 bindkey -e
 
-# [PageUp] - Up a line of history
+# Define keymaps for consistent bindings across all modes
+local -a kmaps=(emacs viins vicmd)
+
+# [PageUp] - go up one line in history
 if [[ -n "${terminfo[kpp]}" ]]; then
-  bindkey -M emacs "${terminfo[kpp]}" up-line-or-history
-  bindkey -M viins "${terminfo[kpp]}" up-line-or-history
-  bindkey -M vicmd "${terminfo[kpp]}" up-line-or-history
-fi
-# [PageDown] - Down a line of history
-if [[ -n "${terminfo[knp]}" ]]; then
-  bindkey -M emacs "${terminfo[knp]}" down-line-or-history
-  bindkey -M viins "${terminfo[knp]}" down-line-or-history
-  bindkey -M vicmd "${terminfo[knp]}" down-line-or-history
+  for km in $kmaps; do
+    bindkey -M $km "${terminfo[kpp]}" up-line-or-history
+  done
 fi
 
-# Start typing + [Up-Arrow] - fuzzy find history forward
+# [PageDown] - go down one line in history
+if [[ -n "${terminfo[knp]}" ]]; then
+  for km in $kmaps; do
+    bindkey -M $km "${terminfo[knp]}" down-line-or-history
+  done
+fi
+
+# [Up Arrow] - fuzzy search history backward (with prefix matching)
 if [[ -n "${terminfo[kcuu1]}" ]]; then
   autoload -U up-line-or-beginning-search
   zle -N up-line-or-beginning-search
 
-  bindkey -M emacs "${terminfo[kcuu1]}" up-line-or-beginning-search
-  bindkey -M viins "${terminfo[kcuu1]}" up-line-or-beginning-search
-  bindkey -M vicmd "${terminfo[kcuu1]}" up-line-or-beginning-search
-  bindkey '^p' up-line-or-beginning-search
+  for km in $kmaps; do
+    bindkey -M $km "${terminfo[kcuu1]}" up-line-or-beginning-search
+  done
+  bindkey '^P' up-line-or-beginning-search
 fi
-# Start typing + [Down-Arrow] - fuzzy find history backward
+
+# [Down Arrow] - fuzzy search history forward (with prefix matching)
 if [[ -n "${terminfo[kcud1]}" ]]; then
   autoload -U down-line-or-beginning-search
   zle -N down-line-or-beginning-search
 
-  bindkey -M emacs "${terminfo[kcud1]}" down-line-or-beginning-search
-  bindkey -M viins "${terminfo[kcud1]}" down-line-or-beginning-search
-  bindkey -M vicmd "${terminfo[kcud1]}" down-line-or-beginning-search
-  bindkey '^n' down-line-or-beginning-search
-
+  for km in $kmaps; do
+    bindkey -M $km "${terminfo[kcud1]}" down-line-or-beginning-search
+  done
+  bindkey '^N' down-line-or-beginning-search
 fi
 
-# [Home] - Go to beginning of line
+# [Home] - go to beginning of line
 if [[ -n "${terminfo[khome]}" ]]; then
-  bindkey -M emacs "${terminfo[khome]}" beginning-of-line
-  bindkey -M viins "${terminfo[khome]}" beginning-of-line
-  bindkey -M vicmd "${terminfo[khome]}" beginning-of-line
+  for km in $kmaps; do
+    bindkey -M $km "${terminfo[khome]}" beginning-of-line
+  done
 fi
-# [End] - Go to end of line
+
+# [End] - go to end of line
 if [[ -n "${terminfo[kend]}" ]]; then
-  bindkey -M emacs "${terminfo[kend]}"  end-of-line
-  bindkey -M viins "${terminfo[kend]}"  end-of-line
-  bindkey -M vicmd "${terminfo[kend]}"  end-of-line
+  for km in $kmaps; do
+    bindkey -M $km "${terminfo[kend]}" end-of-line
+  done
 fi
 
-# [Shift-Tab] - move through the completion menu backwards
+# [Ctrl-A] - go to beginning of line
+bindkey '^A' beginning-of-line
+
+# [Ctrl-E] - go to end of line
+bindkey '^E' end-of-line
+
+# [Ctrl-Right Arrow] - move forward one word
+for km in $kmaps; do
+  bindkey -M $km '^[[1;5C' forward-word
+done
+
+# [Ctrl-Left Arrow] - move backward one word
+for km in $kmaps; do
+  bindkey -M $km '^[[1;5D' backward-word
+done
+
+# [Shift-Tab] - move through completion menu backwards
 if [[ -n "${terminfo[kcbt]}" ]]; then
-  bindkey -M emacs "${terminfo[kcbt]}" reverse-menu-complete
-  bindkey -M viins "${terminfo[kcbt]}" reverse-menu-complete
-  bindkey -M vicmd "${terminfo[kcbt]}" reverse-menu-complete
+  for km in $kmaps; do
+    bindkey -M $km "${terminfo[kcbt]}" reverse-menu-complete
+  done
 fi
 
-# [Backspace] - delete backward
-bindkey -M emacs '^?' backward-delete-char
-bindkey -M viins '^?' backward-delete-char
-bindkey -M vicmd '^?' backward-delete-char
+# [Backspace] - delete character backward
+for km in $kmaps; do
+  bindkey -M $km '^?' backward-delete-char
+done
 
-# [Delete] - delete forward
+# [Delete] - delete character forward
 if [[ -n "${terminfo[kdch1]}" ]]; then
-  bindkey -M emacs "${terminfo[kdch1]}" delete-char
-  bindkey -M viins "${terminfo[kdch1]}" delete-char
-  bindkey -M vicmd "${terminfo[kdch1]}" delete-char
+  for km in $kmaps; do
+    bindkey -M $km "${terminfo[kdch1]}" delete-char
+  done
 else
-  bindkey -M emacs "^[[3~" delete-char
-  bindkey -M viins "^[[3~" delete-char
-  bindkey -M vicmd "^[[3~" delete-char
-
-  bindkey -M emacs "^[3;5~" delete-char
-  bindkey -M viins "^[3;5~" delete-char
-  bindkey -M vicmd "^[3;5~" delete-char
+  # Fallback for terminals without terminfo entry
+  for km in $kmaps; do
+    bindkey -M $km '^[[3~' delete-char
+  done
 fi
 
-# [Ctrl-Delete] - delete whole forward-word
-bindkey -M emacs '^[[3;5~' kill-word
-bindkey -M viins '^[[3;5~' kill-word
-bindkey -M vicmd '^[[3;5~' kill-word
-# [Ctrl-Backpace] - delete whole back-word
-bindkey -M emacs '^H' backward-kill-word
-bindkey -M viins '^H' backward-kill-word
-bindkey -M vicmd '^H' backward-kill-word
+# [Ctrl-Backspace] - delete word backward
+for km in $kmaps; do
+  bindkey -M $km '^H' backward-kill-word
+done
 
-# [Ctrl-RightArrow] - move forward one word
-bindkey -M emacs '^[[1;5C' forward-word
-bindkey -M viins '^[[1;5C' forward-word
-bindkey -M vicmd '^[[1;5C' forward-word
-# [Ctrl-LeftArrow] - move backward one word
-bindkey -M emacs '^[[1;5D' backward-word
-bindkey -M viins '^[[1;5D' backward-word
-bindkey -M vicmd '^[[1;5D' backward-word
+# [Ctrl-Delete] - delete word forward
+for km in $kmaps; do
+  bindkey -M $km '^[[3;5~' kill-word
+done
 
-# Customs
-bindkey -s '\el' 'ls\n'                               # [Esc-l] - run command: ls
-bindkey -s '\eh' 'cd ~\n'
-
-if [[ "$TERM" == "xterm-kitty" ]]; then
-	bindkey -s '^o' 'lfcd\n'
-elif [[ "$TERM" == "xterm-ghostty" ]]; then
-	bindkey -s '^o' 'lfcd\n'
-else
-	# For terminals that don't support kitten graphics
-	bindkey -s '^o' 'yazicd\n'
-fi
-
-# Edit the current command line in $EDITOR
+# Edit Command Line in $EDITOR
 autoload -U edit-command-line
 zle -N edit-command-line
-bindkey '\C-x\C-e' edit-command-line
+bindkey '^X^E' edit-command-line
 
-# file rename magick
-# bindkey "^[m" copy-prev-shell-word
-## Fix weird sequence that rxvt produces
-#bindkey -s '^[[Z' '\t'
-#
+## Custom Widgets
+
+# File Manager Integration (lf/yazi)
+function lfcd-widget() {
+  lfcd; zle reset-prompt
+}
+
+function yzcd-widget() {
+  yazicd; zle reset-prompt
+}
+
+zle -N lfcd-widget
+zle -N yzcd-widget
+
+# [Ctrl-O] - open file manager (lf for kitty/ghostty, yazi otherwise)
+if [[ "$TERM" == "xterm-kitty" || "$TERM" == "xterm-ghostty" || "$TERM" == "tmux-256color" || "$TERM" == "xterm-256color" ]]; then
+  bindkey '^O' lfcd-widget
+else
+  bindkey '^O' yzcd-widget
+fi
+
+# Prepend doas to previous command
+function prepend-doas() {
+  if [[ $BUFFER != "doas "* ]]; then
+    local last_cmd="${history[$((HISTCMD-1))]}"
+    BUFFER="doas $last_cmd"
+    CURSOR=$#BUFFER
+  fi
+}
+
+zle -N prepend-doas
+# [Alt-S] - prepend doas to last command
+bindkey '\es' prepend-doas
