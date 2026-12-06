@@ -8,6 +8,9 @@ Plug 'kyazdani42/nvim-web-devicons'
 Plug 'jiangmiao/auto-pairs'
 Plug 'kylechui/nvim-surround'
 
+" Dashboard
+Plug 'nvimdev/dashboard-nvim'
+
 " Indentation guide
 Plug 'lukas-reineke/indent-blankline.nvim'
 
@@ -22,6 +25,7 @@ Plug 'simrat39/rust-tools.nvim'
 
 " Themes
 Plug 'rebelot/kanagawa.nvim'
+Plug 'morhetz/gruvbox'
 
 " Statusline
 Plug 'nvim-lualine/lualine.nvim'
@@ -52,24 +56,18 @@ au BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g
 
 " NERDTree configuration
 autocmd StdinReadPre * let s:std_in=1
-" Start NERDTree when Vim is started without file arguments.
-autocmd VimEnter * if argc() == 0 && !exists('s:std_in') | NERDTree | endif
 " Start NERDTree when Vim stats with a dir arg.
 autocmd VimEnter * if argc() == 1 && isdirectory(argv()[0]) && !exists('s:std_in') |
     \ execute 'NERDTree' argv()[0] | wincmd p | enew | execute 'cd '.argv()[0] | wincmd p | endif
-" Exit Vim if NERDTree is the only window remaining in the only tab.
-autocmd BufEnter * if tabpagenr('$') == 1 && winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
-" Close the tab if NERDTree is the only window remaining in it.
-autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
 
 " Set color scheme
-colorscheme kanagawa
+colorscheme gruvbox
 
 " General settings
 set clipboard+=unnamedplus
 set cursorline
 set fsync
-set guifont=JetBrainsMono\ Nerd\ Font\ Mono:h12
+set guifont=FantasqueSansM\ Nerd\ Font\ Mono:h15
 set hidden
 set laststatus=2
 set mouse=a

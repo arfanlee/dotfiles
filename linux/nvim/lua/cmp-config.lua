@@ -77,7 +77,7 @@ cmp.setup.cmdline(':', {
 -- Configure LSP servers
 local capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities())
 
-require('lspconfig').pyright.setup({
+vim.lsp.config('pyright', {
   settings = {
     python = {
       analysis = {
@@ -87,8 +87,9 @@ require('lspconfig').pyright.setup({
   }
 })
 
-require('lspconfig').rust_analyzer.setup({ capabilities = capabilities })
-require('lspconfig').lua_ls.setup({
+vim.lsp.config('rust_analyzer', { capabilities = capabilities })
+
+vim.lsp.config("lua_ls",{
   settings = {
     Lua = {
       diagnostics = {
@@ -104,14 +105,15 @@ require('lspconfig').lua_ls.setup({
     },
   },
 })
-require('lspconfig').clangd.setup({ capabilities = capabilities })
+vim.lsp.config('clangd',{ capabilities = capabilities })
 
 -- Configure Telescope
 local builtin = require('telescope.builtin')
-vim.keymap.set('n', '<leader>ff', builtin.find_files, {})
-vim.keymap.set('n', '<leader>fg', builtin.live_grep, {})
-vim.keymap.set('n', '<leader>fb', builtin.buffers, {})
-vim.keymap.set('n', '<leader>fh', builtin.help_tags, {})
+vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Telescope find files' })
+vim.keymap.set('n', '<leader>fg', builtin.live_grep, { desc = 'Telescope live grep' })
+vim.keymap.set('n', '<leader>fb', builtin.buffers, { desc = 'Telescope buffers' })
+vim.keymap.set('n', '<leader>fh', builtin.search_history, { desc = 'Telescope help tags' })
+
 
 require('telescope').setup({
   defaults = {
@@ -130,4 +132,15 @@ require('telescope').setup({
 require("nvim-surround").setup()
 
 -- Configure indent-blankline
-require("ibl").setup()
+require("ibl").setup({exclude = {filetypes = {"dashboard"}}})
+
+-- Configure dashboard
+require("dashboard").setup({theme='hyper'})
+-- Show Dashboard only when opening Neovim without any files, such as when opening a directory
+vim.api.nvim_create_autocmd("VimEnter", {
+  callback = function()
+    if vim.fn.argc() == 0 then
+      vim.cmd("Dashboard")
+    end
+  end
+})
